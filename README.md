@@ -14,7 +14,8 @@ Remember when you just wanted to **try** vector search? Then you discovered:
 **TrashCone says: nope.** 
 
 ```bash
-npm install trashcone-db
+# Install directly from git - no npm, no pypi, no fuss
+git clone https://github.com/lirrensi/trashcone.git
 # that's it. seriously.
 ```
 
@@ -27,17 +28,19 @@ One file. Zero config. Works offline. Your vectors are stored in a `.db` file yo
 ### JavaScript / TypeScript
 
 ```bash
-npm install trashcone-db
-# or
-pnpm add trashcone-db
+# From git
+npm install github:lirrensi/trashcone#master:js
+# or with pnpm
+pnpm add github:lirrensi/trashcone#master:js
 ```
 
 ### Python
 
 ```bash
-pip install trashcone-db
+# From git
+pip install git+https://github.com/lirrensi/trashcone.git#subdirectory=py
 # With built-in embedder support:
-pip install trashcone-db[embedder]
+pip install "git+https://github.com/lirrensi/trashcone.git#subdirectory=py&egg=trashcone-db[embedder]"
 ```
 
 > **Note:** The optional embedder dependencies are a bit heavy (ML things, you know), but they Just Work™. If you bring your own embeddings, the core package is lightweight.
@@ -49,7 +52,7 @@ pip install trashcone-db[embedder]
 ### JavaScript
 
 ```javascript
-import { TrashCone } from "trashcone-db";
+import { TrashCone } from "trashcone";
 
 const db = new TrashCone({ dimensions: 384 });
 
@@ -117,7 +120,7 @@ db.store("docs", {"title": "Hello"}, "This is some text to embed")
 
 ```javascript
 // JavaScript - bring your own embedder function
-import { TrashCone } from "trashcone-db";
+import { TrashCone } from "trashcone";
 
 const db = new TrashCone({ 
   dimensions: 384,
