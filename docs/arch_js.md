@@ -13,18 +13,16 @@
 ## File Structure
 
 ```
-trashcone-db/
-├── docs/
-│   ├── product.md          # This product definition
-│   └── arch.md             # This architecture spec
+js/
 ├── src/
 │   ├── index.ts            # Public exports
 │   ├── trashcone.ts        # Main TrashCone class
-│   └── trashcone-worker.ts # Worker thread implementation
+│   ├── trashcone-worker.ts # Worker thread implementation
+│   ├── embedder.ts         # Built-in embedder class
+│   └── embedder-worker.ts  # Embedder worker thread
 ├── dist/                   # Compiled JS output (gitignored)
 ├── package.json
-├── tsconfig.json
-└── README.md
+└── tsconfig.json
 ```
 
 ## Public API
@@ -76,6 +74,91 @@ delete(namespace: string, where: VectorMetadata): Promise<boolean>
 // Graceful shutdown
 close(): Promise<void>
 ```
+
+## Built-in Embedder
+
+TrashCone provides an optional `Embedder` class that runs transformers.js in worker threads.
+
+### Usage
+
+```typescript
+import { TrashCone, Embedder } from "trashcone-db";
+
+// Default: Xenova/all-MiniLM-L6-v2 (384 dimensions)
+const embedder = new Embedder();
+
+const db = new TrashCone({
+    dimensions: embedder.getDimensions(),
+    embedder
+});
+
+// Or with custom model
+const embedder = new Embedder({ 
+    model: "Snowflake/snowflake-arctic-embed-l-v2.0",
+    dtype: "q8"
+});
+
+const db = new TrashCone({
+    dimensions: embedder.getDimensions(), // 1024
+    embedder
+});
+
+// Custom model with explicit dimensions
+const embedder = new Embedder({
+    model: "your-org/your-custom-model",
+    dimensions: 768  // override for unknown models
+});
+```
+
+### Config Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| model | string | `"Xenova/all-MiniLM-L6-v2"` | HuggingFace model ID |
+| dtype | string | `"q8"` | Quantization: `fp32`, `fp16`, `q8`, `q4`, `int8` |
+| dimensions | number | auto-detected | Override dimensions for custom models |
+| maxThreads | number | `2` | Max worker threads |
+
+### Methods
+
+```typescript
+embed(text: string): Promise<number[]>  // Embed text to vector
+getDimensions(): number                 // Get expected dimensions for model
+close(): Promise<void>                  // Shutdown workers
+```
+
+### Peer Dependency
+
+The built-in embedder requires `@huggingface/transformers` as an optional peer dependency:
+
+```bash
+npm install trashcone-db @huggingface/transformers
+```
+
+If not installed, using `Embedder` will throw a clear error message.
+
+### Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                      Main Thread                         │
+│                                                          │
+│   const embedder = new Embedder({ model: "..." })       │
+│   await embedder.embed("some text")                     │
+│                                                          │
+└─────────────────────────────────────────────────────────┘
+              │
+              ▼
+┌─────────────────────────┐    ┌─────────────────────────┐
+│   Worker 1              │    │   Worker 2              │
+│   @huggingface/         │    │   @huggingface/         │
+│   transformers          │    │   transformers          │
+│   pipeline()            │    │   pipeline()            │
+│   Model cache           │    │   Model cache           │
+└─────────────────────────┘    └─────────────────────────┘
+```
+
+The embedder workers are separate from the SQLite worker pool, ensuring embedding operations don't block database operations.
 
 ## Data Model
 
@@ -167,10 +250,4 @@ Dev:
 - `typescript`
 - `@types/better-sqlite3`
 - `@types/node`
-
-## Future: Python Version
-
-Separate package `trashcone-db-py` with identical API surface. Likely using:
-- `sqlite3` (stdlib)
-- `sqlite-vec` Python bindings
-- `threading` or `asyncio` for async interface
+- `vitest`

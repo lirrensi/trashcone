@@ -1,0 +1,57 @@
+{
+    "name": "trashcone-db",
+    "version": "0.1.0",
+    "description": "Zero-config embedded vector database for JavaScript",
+    "type": "module",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "import": "./dist/index.js",
+            "types": "./dist/index.d.ts"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsc",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage",
+        "test:e2e": "vitest run tests/e2e.test.ts --testTimeout=120000",
+        "test:all": "vitest run --testTimeout=120000",
+        "test:old": "npm run build && node dist/test.js"
+    },
+    "keywords": [
+        "vector",
+        "database",
+        "sqlite",
+        "embeddings",
+        "semantic-search"
+    ],
+    "license": "MIT",
+    "dependencies": {
+        "better-sqlite3": "^12.6.2",
+        "piscina": "^5.1.4",
+        "sqlite-vec": "^0.1.6"
+    },
+    "peerDependencies": {
+        "@huggingface/transformers": ">=3.0.0"
+    },
+    "peerDependenciesMeta": {
+        "@huggingface/transformers": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "@huggingface/transformers": "^3.8.1",
+        "@types/better-sqlite3": "^7.6.13",
+        "@types/node": "^25.3.0",
+        "typescript": "^5.9.3",
+        "vitest": "^4.0.18"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}

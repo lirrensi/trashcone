@@ -1,0 +1,5 @@
+packages:
+  - "js"
+
+onlyBuiltDependencies:
+  - better-sqlite3

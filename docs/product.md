@@ -1,6 +1,6 @@
 # TrashCone
 
-A zero-config embedded vector database for JavaScript. Import it, point it at a directory, start storing vectors.
+A zero-config embedded vector database. Available in JavaScript and Python with identical API.
 
 ## What It Is
 
@@ -8,7 +8,7 @@ TrashCone is a thin wrapper around SQLite + sqlite-vec that gives you vector sim
 
 ## Core Use Case
 
-You're building something that needs vector search (semantic search, RAG, recommendations, clustering) but you don't want the operational overhead of Pinecone, Milvus, or Qdrant. You just want to `npm install` and go.
+You're building something that needs vector search (semantic search, RAG, recommendations, clustering) but you don't want the operational overhead of Pinecone, Milvus, or Qdrant. You just want to install and go.
 
 ## Features
 
