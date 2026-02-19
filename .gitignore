@@ -1,9 +1,58 @@
+# Dependencies
 node_modules/
+.pnpm-store/
+
+# Build outputs
 dist/
+build/
+*.egg-info/
+
+# Database files
 *.db
 *.db-wal
 *.db-shm
 trashcone/
 test-trashcone*/
+
+# Environment
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+.npm/_logs/
+
+# Cache
+.cache/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+coverage/
+.coverage
+htmlcov/
+
+# Test artifacts
+.hypothesis/
+.tox/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Project specific
 legacy/
 plans/
